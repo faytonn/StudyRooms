@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace StudyRooms.Controllers;
+namespace StudyRooms.API.Controllers;
 
 [ApiController]
 [Route("[controller]")]

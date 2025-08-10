@@ -1,4 +1,4 @@
-namespace StudyRooms
+namespace StudyRooms.API
 {
     public class WeatherForecast
     {
