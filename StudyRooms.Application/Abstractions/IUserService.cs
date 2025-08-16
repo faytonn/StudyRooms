@@ -1,10 +1,16 @@
-﻿using StudyRooms.Domain.Entities;
+﻿using Microsoft.AspNetCore.Http;
+using StudyRooms.Domain.Entities;
 
 namespace StudyRooms.Application.Abstractions;
 
 public interface IUserService
 {
-    Task<User> EnsureUserAsync(string email, string displayName);
+	Task<ApplicationUser> EnsureUserAsync(string email, string displayName);
 
-    Task<User?> GetAsync(Guid userId);
+	Task<ApplicationUser?> GetAsync(string userId);
+
+	Task<string> UploadAvatarAsync(IFormFile avatarFile);
+	Task<string> UpdateAvatarAsync(IFormFile avatarFile);
+	Task<bool> DeleteAvatarAsync();
+	Task<string?> GetMyAvatarUrlAsync();
 }

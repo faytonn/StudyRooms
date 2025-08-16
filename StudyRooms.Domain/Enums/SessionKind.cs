@@ -1,4 +1,4 @@
-﻿namespace StudyRooms.Domain.Entities.Enums;
+﻿namespace StudyRooms.Domain.Enums;
 
 public enum SessionKind
 {

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StudyRooms SignalR Test</title>
+    <script src="https://unpkg.com/@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        input, button, select { margin: 5px; padding: 8px; }
+        #messages { height: 300px; overflow-y: scroll; border: 1px solid #ddd; padding: 10px; background: #f9f9f9; }
+        .message { margin: 5px 0; padding: 5px; background: white; border-radius: 3px; }
+        .system-message { background: #e3f2fd; color: #1976d2; }
+        .error-message { background: #ffebee; color: #c62828; }
+        .success-message { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>StudyRooms SignalR Test Client</h1>
+        
+        <div class="section">
+            <h3>Connection</h3>
+            <button id="connectBtn">Connect</button>
+            <button id="disconnectBtn" disabled>Disconnect</button>
+            <span id="connectionStatus">Disconnected</span>
+        </div>
+
+        <div class="section">
+            <h3>Room Management</h3>
+            <input type="text" id="roomId" placeholder="Room ID (GUID)" value="00000000-0000-0000-0000-000000000001">
+            <button id="joinRoomBtn" disabled>Join Room</button>
+            <button id="leaveRoomBtn" disabled>Leave Room</button>
+        </div>
+
+        <div class="section">
+            <h3>Chat</h3>
+            <input type="text" id="messageInput" placeholder="Type your message..." disabled>
+            <button id="sendMessageBtn" disabled>Send Message</button>
+        </div>
+
+        <div class="section">
+            <h3>Session Management</h3>
+            <select id="sessionKind" disabled>
+                <option value="Focus">Focus</option>
+                <option value="Break">Break</option>
+            </select>
+            <input type="number" id="sessionDuration" placeholder="Duration (minutes)" value="25" disabled>
+            <button id="startSessionBtn" disabled>Start Session</button>
+            <button id="pauseSessionBtn" disabled>Pause Session</button>
+            <button id="resumeSessionBtn" disabled>Resume Session</button>
+            <button id="endSessionBtn" disabled>End Session</button>
+        </div>
+
+        <div class="section">
+            <h3>Messages & Events</h3>
+            <button id="clearMessages">Clear Messages</button>
+            <div id="messages"></div>
+        </div>
+    </div>
+
+    <script>
+        let connection = null;
+        let currentRoomId = null;
+        let currentSessionId = null;
+
+        // DOM elements
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const roomIdInput = document.getElementById('roomId');
+        const joinRoomBtn = document.getElementById('joinRoomBtn');
+        const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+        const messageInput = document.getElementById('messageInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        const sessionKind = document.getElementById('sessionKind');
+        const sessionDuration = document.getElementById('sessionDuration');
+        const startSessionBtn = document.getElementById('startSessionBtn');
+        const pauseSessionBtn = document.getElementById('pauseSessionBtn');
+        const resumeSessionBtn = document.getElementById('resumeSessionBtn');
+        const endSessionBtn = document.getElementById('endSessionBtn');
+        const messagesDiv = document.getElementById('messages');
+        const clearMessagesBtn = document.getElementById('clearMessages');
+
+        // Helper function to add messages
+        function addMessage(message, type = 'normal') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            messageDiv.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Connection management
+        connectBtn.addEventListener('click', async () => {
+            try {
+                connection = new signalR.HubConnectionBuilder()
+                    .withUrl("http://localhost:5194/hubs/test-studyroom") // Test hub without authentication
+                    .withAutomaticReconnect()
+                    .build();
+
+                // Set up event handlers
+                setupEventHandlers();
+
+                await connection.start();
+                addMessage("Connected to SignalR hub", "success");
+                updateConnectionState(true);
+            } catch (err) {
+                addMessage(`Connection failed: ${err}`, "error");
+                console.error(err);
+            }
+        });
+
+        disconnectBtn.addEventListener('click', async () => {
+            if (connection) {
+                await connection.stop();
+                addMessage("Disconnected from SignalR hub", "system");
+                updateConnectionState(false);
+            }
+        });
+
+        function updateConnectionState(connected) {
+            connectBtn.disabled = connected;
+            disconnectBtn.disabled = !connected;
+            connectionStatus.textContent = connected ? "Connected" : "Disconnected";
+            
+            // Enable/disable other controls
+            const controls = [joinRoomBtn, leaveRoomBtn, messageInput, sendMessageBtn, 
+                            sessionKind, sessionDuration, startSessionBtn, pauseSessionBtn, 
+                            resumeSessionBtn, endSessionBtn];
+            controls.forEach(control => control.disabled = !connected);
+        }
+
+        function setupEventHandlers() {
+            // Chat messages
+            connection.on("ReceiveMessage", (message) => {
+                addMessage(`<strong>${message.senderName}</strong>: ${message.message}`);
+            });
+
+            // User presence
+            connection.on("UserJoined", (presence) => {
+                addMessage(`${presence.userName} joined the room`, "system");
+            });
+
+            connection.on("UserLeft", (presence) => {
+                addMessage(`${presence.userName} left the room`, "system");
+            });
+
+            // Session updates
+            connection.on("SessionUpdate", (sessionUpdate) => {
+                addMessage(`Session ${sessionUpdate.status}: ${sessionUpdate.kind} by ${sessionUpdate.userName}`, "system");
+                if (sessionUpdate.status === "Started") {
+                    currentSessionId = sessionUpdate.sessionId;
+                }
+            });
+
+            // Room updates
+            connection.on("RoomUpdate", (roomUpdate) => {
+                addMessage(`Room updated: ${roomUpdate.updatedField} by ${roomUpdate.updatedBy}`, "system");
+            });
+
+            // Error handling
+            connection.on("Error", (error) => {
+                addMessage(`Error: ${error}`, "error");
+            });
+
+            // Online users
+            connection.on("OnlineUsers", (users) => {
+                const userNames = users.map(u => u.userName).join(", ");
+                addMessage(`Online users: ${userNames}`, "system");
+            });
+        }
+
+        // Room management
+        joinRoomBtn.addEventListener('click', async () => {
+            const roomId = roomIdInput.value.trim();
+            if (roomId && connection) {
+                try {
+                    await connection.invoke("JoinRoom", roomId);
+                    currentRoomId = roomId;
+                    addMessage(`Attempting to join room: ${roomId}`, "system");
+                } catch (err) {
+                    addMessage(`Failed to join room: ${err}`, "error");
+                }
+            }
+        });
+
+        leaveRoomBtn.addEventListener('click', async () => {
+            if (currentRoomId && connection) {
+                try {
+                    await connection.invoke("LeaveRoom", currentRoomId);
+                    addMessage(`Left room: ${currentRoomId}`, "system");
+                    currentRoomId = null;
+                } catch (err) {
+                    addMessage(`Failed to leave room: ${err}`, "error");
+                }
+            }
+        });
+
+        // Chat
+        sendMessageBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message && currentRoomId && connection) {
+                try {
+                    await connection.invoke("SendMessage", currentRoomId, message);
+                    messageInput.value = '';
+                } catch (err) {
+                    addMessage(`Failed to send message: ${err}`, "error");
+                }
+            }
+        }
+
+        // Session management
+        startSessionBtn.addEventListener('click', async () => {
+            if (currentRoomId && connection) {
+                const kind = sessionKind.value;
+                const duration = parseInt(sessionDuration.value) || 25;
+                try {
+                    await connection.invoke("StartSession", currentRoomId, kind, duration);
+                } catch (err) {
+                    addMessage(`Failed to start session: ${err}`, "error");
+                }
+            }
+        });
+
+        pauseSessionBtn.addEventListener('click', async () => {
+            if (currentRoomId && currentSessionId && connection) {
+                try {
+                    await connection.invoke("PauseSession", currentRoomId, currentSessionId);
+                } catch (err) {
+                    addMessage(`Failed to pause session: ${err}`, "error");
+                }
+            }
+        });
+
+        resumeSessionBtn.addEventListener('click', async () => {
+            if (currentRoomId && currentSessionId && connection) {
+                try {
+                    await connection.invoke("ResumeSession", currentRoomId, currentSessionId);
+                } catch (err) {
+                    addMessage(`Failed to resume session: ${err}`, "error");
+                }
+            }
+        });
+
+        endSessionBtn.addEventListener('click', async () => {
+            if (currentRoomId && currentSessionId && connection) {
+                try {
+                    await connection.invoke("EndSession", currentRoomId, currentSessionId);
+                    currentSessionId = null;
+                } catch (err) {
+                    addMessage(`Failed to end session: ${err}`, "error");
+                }
+            }
+        });
+
+        // Clear messages
+        clearMessagesBtn.addEventListener('click', () => {
+            messagesDiv.innerHTML = '';
+        });
+
+        // Initial message
+        addMessage("SignalR Test Client loaded. Click Connect to start.", "system");
+    </script>
+</body>
+</html>

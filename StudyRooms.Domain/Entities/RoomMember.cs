@@ -1,15 +1,15 @@
-﻿using StudyRooms.Domain.Entities.Enums;
+﻿using StudyRooms.Domain.Enums;
 
 namespace StudyRooms.Domain.Entities;
 
 public sealed class RoomMember 
 {
     public Guid RoomId { get; set; }
-    public Room? Room { get; set; }
+    public Room Room { get; set; } = null!;
 
-    public Guid UserId { get; set; }
-    public User? User { get; set; } 
+    public string UserId { get; set; } = null!;
+    public ApplicationUser User { get; set; } = null!; 
 
     public RoomRole Role { get; set; } = RoomRole.Member;
-    public DateTimeOffset JoinedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
 }

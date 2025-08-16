@@ -1,18 +1,15 @@
-﻿using StudyRooms.Domain.Entities.Enums;
-using StudyRooms.Domain.Entities;
+﻿using StudyRooms.Application.DTOs.Room;
 
 namespace StudyRooms.Application.Abstractions;
 
 public interface IRoomService
 {
-    Task<Room?> GetAsync(Guid roomId);
-    Task<List<Room>> ListAsync();
-
-    Task<Room> CreateRoomAsync(Guid ownerId, string name, bool isPrivate);
-    Task JoinRoomAsync(Guid roomId, Guid userId, RoomRole role = RoomRole.Member);
-
-    Task<Message> PostMessageAsync(Guid roomId, Guid userId, string body);
-
-    Task<Session> StartSessionAsync(Guid roomId, Guid userId, SessionKind kind);
-    Task EndSessionAsync(Guid sessionId, DateTimeOffset? endedAt = null);
+    Task<RoomDto> CreateAsync(CreateRoomDto createDto);
+    Task<RoomDto> GetByIdAsync(Guid id);
+    Task<IEnumerable<RoomDto>> GetAllAsync();
+    Task<RoomDto> UpdateAsync(Guid id, UpdateRoomDto updateDto);
+    Task DeleteAsync(Guid id);
+    Task<RoomDto> JoinRoomAsync(Guid roomId);
+    Task LeaveRoomAsync(Guid roomId);
+    Task<IEnumerable<RoomDto>> GetUserRoomsAsync();
 }
