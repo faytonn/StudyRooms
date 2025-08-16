@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Development settings with secrets
+appsettings.Development.json
+appsettings.*.json
+!appsettings.json
