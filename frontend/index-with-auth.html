@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyRooms - Collaborative Study Platform</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/auth.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">📚</span>
+                    <span class="logo-text">StudyRooms</span>
+                </div>
+                <nav class="nav">
+                    <div class="nav-links">
+                        <a href="#" id="nav-dashboard" class="nav-link active">Dashboard</a>
+                        <a href="#" id="nav-rooms" class="nav-link">My Rooms</a>
+                    </div>
+                    <div class="nav-user">
+                        <span class="user-name" id="user-display-name">Guest User</span>
+                        <span class="user-email" id="user-email"></span>
+                        <div class="status">
+                            <div class="status-dot"></div>
+                            <span class="status-text">Offline</span>
+                        </div>
+                        <button id="logout-btn" class="btn btn-secondary" style="display: none;">Logout</button>
+                        <button id="show-login-btn" class="btn btn-primary">Login</button>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Login Page -->
+            <div id="login-page" class="page auth-page">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to your StudyRooms account</p>
+                        
+                        <form id="login-form" class="auth-form">
+                            <div class="form-group">
+                                <label for="login-email">Email</label>
+                                <input type="email" id="login-email" name="email" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="login-password">Password</label>
+                                <input type="password" id="login-password" name="password" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="rememberMe">
+                                    <span class="checkmark"></span>
+                                    Remember me
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                        </form>
+                        
+                        <div class="auth-footer">
+                            <p>Don't have an account? <a href="#" id="show-register-btn">Sign up</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div id="register-page" class="page auth-page">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Create Account</h2>
+                        <p>Join StudyRooms and start studying with others</p>
+                        
+                        <form id="register-form" class="auth-form">
+                            <div class="form-group">
+                                <label for="register-email">Email</label>
+                                <input type="email" id="register-email" name="email" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-displayName">Display Name</label>
+                                <input type="text" id="register-displayName" name="displayName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-password">Password</label>
+                                <input type="password" id="register-password" name="password" required minlength="6">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-confirmPassword">Confirm Password</label>
+                                <input type="password" id="register-confirmPassword" name="confirmPassword" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                        </form>
+                        
+                        <div class="auth-footer">
+                            <p>Already have an account? <a href="#" id="show-login-btn-2">Sign in</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="page-header">
+                    <h1>Welcome to StudyRooms</h1>
+                    <p>Join or create study rooms to collaborate with others using the Pomodoro technique</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>Focus Together</h3>
+                        <p>Use the Pomodoro technique with friends. Stay motivated and productive together.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💬</div>
+                        <h3>Real-time Chat</h3>
+                        <p>Communicate with your study partners in real-time while maintaining focus.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Track Progress</h3>
+                        <p>Monitor your study sessions and see how much you've accomplished.</p>
+                    </div>
+                </div>
+
+                <div class="cta-section">
+                    <button id="create-room-btn" class="btn btn-primary">
+                        <span>➕</span> Create New Room
+                    </button>
+                    <button id="join-room-btn" class="btn btn-secondary">
+                        <span>🚪</span> Join Room
+                    </button>
+                </div>
+
+                <div class="recent-rooms">
+                    <h2>Recent Rooms</h2>
+                    <div id="recent-rooms-list" class="rooms-grid">
+                        <!-- Recent rooms will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Rooms Page -->
+            <div id="rooms-page" class="page">
+                <div class="page-header">
+                    <h1>My Study Rooms</h1>
+                    <button id="create-room-btn-2" class="btn btn-primary">
+                        <span>➕</span> Create Room
+                    </button>
+                </div>
+
+                <div id="rooms-list" class="rooms-grid">
+                    <!-- Rooms will be populated here -->
+                </div>
+            </div>
+
+            <!-- Room Detail Page -->
+            <div id="room-page" class="page">
+                <div class="room-header">
+                    <button id="back-to-rooms" class="btn btn-secondary">← Back</button>
+                    <div class="room-info">
+                        <h1 id="room-name">Room Name</h1>
+                        <p id="room-description">Room description</p>
+                    </div>
+                    <button id="leave-room-btn" class="btn btn-danger">Leave Room</button>
+                </div>
+
+                <div class="room-content">
+                    <div class="room-main">
+                        <div class="timer-section">
+                            <div class="timer-container">
+                                <div class="timer-circle">
+                                    <svg class="timer-svg" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="45" fill="none" stroke="#e0e0e0" stroke-width="8"/>
+                                        <circle id="timer-progress-circle" cx="50" cy="50" r="45" fill="none" stroke="#4285f4" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+                                    </svg>
+                                    <div class="timer-content">
+                                        <div id="timer-time" class="timer-time">25:00</div>
+                                        <div id="timer-label" class="timer-label">Focus Time</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="timer-controls">
+                                <button id="start-focus-btn" class="btn btn-primary">Start Focus</button>
+                                <button id="start-break-btn" class="btn btn-secondary">Start Break</button>
+                                <button id="pause-timer-btn" class="btn btn-warning" style="display: none;">Pause</button>
+                                <button id="stop-timer-btn" class="btn btn-danger" style="display: none;">Stop</button>
+                            </div>
+                        </div>
+
+                        <div class="chat-section">
+                            <h3>Chat</h3>
+                            <div id="chat-messages" class="chat-messages">
+                                <!-- Messages will be populated here -->
+                            </div>
+                            <div class="chat-input">
+                                <input type="text" id="message-input" placeholder="Type a message..." maxlength="500">
+                                <button id="send-message-btn" class="btn btn-primary">Send</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="room-sidebar">
+                        <div class="members-section">
+                            <h3>Members Online</h3>
+                            <div id="members-list" class="members-list">
+                                <!-- Members will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Room Modal -->
+    <div id="create-room-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Study Room</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <form id="create-room-form" class="modal-body">
+                <div class="form-group">
+                    <label for="room-name">Room Name</label>
+                    <input type="text" id="room-name" name="name" required maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="private">
+                        <span class="checkmark"></span>
+                        Private Room
+                    </label>
+                    <small>Private rooms require an invitation to join</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="focus-minutes">Focus Time (minutes)</label>
+                        <input type="number" id="focus-minutes" name="focusMinutes" value="25" min="1" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="short-break-minutes">Short Break (minutes)</label>
+                        <input type="number" id="short-break-minutes" name="shortBreakMinutes" value="5" min="1" max="30">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="long-break-minutes">Long Break (minutes)</label>
+                        <input type="number" id="long-break-minutes" name="longBreakMinutes" value="15" min="1" max="60">
+                    </div>
+                    <div class="form-group">
+                        <label for="cycles-before-long-break">Cycles Before Long Break</label>
+                        <input type="number" id="cycles-before-long-break" name="cyclesBeforeLongBreak" value="4" min="1" max="10">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script type="module" src="src/main-with-auth.js"></script>
+</body>
+</html>
